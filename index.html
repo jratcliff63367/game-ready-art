@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game Ready Art</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <svg width="33" height="36" viewBox="0 0 32 36" fill="#c0ef81">
+        <path
+          d="M16 1 31 9 16 17 1 9Z M1 12 14.5 19.5V35L1 27Z M31 12 17.5 19.5V25L31 18Z M31 21 17.5 28V35L31 27Z"
+        />
+      </svg>
+      <strong>Game Ready Art</strong><span class="sep"></span><span id="name">Studio</span>
+      <input hidden id="file" type="file" accept=".glb" />
+      <button id="open"><i data-lucide="folder-open"></i>Open GLB</button>
+      <button class="primary" id="save"><i data-lucide="download"></i>Export GLB</button>
+    </header>
+    <main>
+      <section id="stage">
+        <div class="top">
+          <div class="bar" id="views">
+            <button data-mode="model" title="Graphics mesh">Model</button
+            ><button data-mode="wire" title="Graphics wireframe">Wireframe</button
+            ><button data-mode="hull" title="Physics mesh">Hull</button
+            ><button data-mode="both" title="Depth-tested hull wireframe">Overlay</button>
+          </div>
+          <button id="frame" title="Frame model (F)"><i data-lucide="scan"></i></button>
+        </div>
+        <div id="axes"></div>
+        <div class="bottom">
+          <div class="bar">
+            <button id="play"><i data-lucide="play"></i><span>Simulate</span></button
+            ><button id="reset" title="Reset pose"><i data-lucide="rotate-ccw"></i></button>
+          </div>
+          <div id="hint">Left drag to orbit　·　Scroll to zoom　·　Middle drag to pan</div>
+        </div>
+        <div id="drop">Drop a GLB here</div>
+        <div id="notice" role="status"></div>
+      </section>
+      <aside>
+        <nav>
+          <button data-tab="scene"><i data-lucide="box"></i>Scene</button>
+          <button data-tab="materials"><i data-lucide="layers"></i>Material</button>
+          <button data-tab="mesh"><i data-lucide="triangle"></i>Mesh</button>
+          <button data-tab="physics"><i data-lucide="orbit"></i>Physics</button>
+        </nav>
+        <div id="panels">
+          <section id="scene">
+            <h2>Scene</h2>
+            <fieldset>
+              <legend>Orientation</legend>
+              <label
+                >Source up<select id="up">
+                  <option>+Y</option>
+                  <option>+Z</option>
+                  <option>+X</option>
+                  <option>−Y</option>
+                  <option>−Z</option>
+                  <option>−X</option>
+                </select></label
+              >
+              <button id="groundOrigin"><i data-lucide="arrow-down-to-line"></i>Set base to Y = 0</button>
+              <p>Moves the lowest vertex to zero. The viewer uses Y up.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Studio</legend>
+              <label>Ground plane<input type="checkbox" id="ground" checked /></label>
+              <label>Soft shadows<input type="checkbox" id="shadow" checked /></label>
+              <label>Floor grid<input type="checkbox" id="grid" /></label>
+              <label>Exposure<output for="exposure"></output></label
+              ><input id="exposure" type="range" min=".4" max="2" value=".8" step=".05" />
+            </fieldset>
+            <fieldset>
+              <legend>Dimensions · metres</legend>
+              <div id="size"></div>
+            </fieldset>
+          </section>
+          <section id="materials">
+            <h2>Material</h2>
+            <fieldset>
+              <legend>Base color</legend>
+              <div id="base">
+                <canvas width="58" height="58"></canvas>
+                <div>
+                  <b id="mapname"></b>
+                  <p id="texinfo"></p>
+                </div>
+              </div>
+              <label
+                >Max resolution<select id="res">
+                  <option value="0">Original</option>
+                </select></label
+              >
+              <p>Applies to all base color maps. Normal and surface maps stay intact.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Detail layer</legend>
+              <label>Additive noise<input id="detail" type="checkbox" /></label>
+              <div id="swatches"></div>
+              <label>Tiling<output for="tile"></output></label
+              ><input id="tile" type="range" min="1" max="48" value="8" step="1" />
+              <label>Strength<output for="gain"></output></label
+              ><input id="gain" type="range" min="0" max=".2" value=".035" step=".005" />
+              <p>Linear color + grayscale × strength</p>
+            </fieldset>
+            <button id="compare">Hold to compare original material</button>
+          </section>
+          <section id="mesh">
+            <h2>Mesh</h2>
+            <fieldset>
+              <legend>Simplification</legend>
+              <label>Source triangles<b id="original"></b></label>
+              <label>Base density<output for="density"></output></label
+              ><input type="range" id="density" min="1" max="100" value="100" />
+              <label>Base target<b id="target"></b></label>
+            </fieldset>
+            <fieldset>
+              <legend>Level of detail</legend>
+              <label
+                >Lower levels<select id="levels">
+                  <option>0</option>
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                </select></label
+              >
+              <label>Keep per level<output for="ratio"></output></label
+              ><input type="range" id="ratio" min="10" max="90" value="50" step="5" />
+              <button class="primary" id="build"><i data-lucide="layers"></i>Build mesh &amp; LODs</button>
+              <p>
+                Targets are approximate. UV seams may limit reduction. Export uses the last built levels.
+              </p>
+            </fieldset>
+            <fieldset>
+              <legend>Preview · triangles</legend>
+              <div id="lods"></div>
+            </fieldset>
+          </section>
+          <section id="physics">
+            <h2>Physics</h2>
+            <fieldset>
+              <legend>Collision shape</legend>
+              <label>Method<b>QuickHull</b></label>
+              <label>Convex hulls<b id="hcount">0</b></label>
+              <label>Hull triangles<b id="htris">—</b></label>
+              <button id="cook"><i data-lucide="box"></i>Generate hull</button>
+              <label
+                >Visibility<select id="display">
+                  <option value="model">Model</option>
+                  <option value="hull">Hull only</option>
+                  <option value="both">Overlay</option>
+                </select></label
+              >
+              <p>The overlay uses depth testing. A hull is included automatically on export.</p>
+            </fieldset>
+            <fieldset>
+              <legend>Rigid body</legend>
+              <label
+                >Mass · kg<input type="number" id="mass" min="0.1" max="10000" step="0.1" value="5"
+              /></label>
+              <label>Gravity<b>9.81 m/s²</b></label>
+              <label>Engine<b>PhysX 5 · Wasm</b></label>
+              <button id="simulate" class="primary">Start simulation</button>
+              <p>
+                Right-drag the body to pull it with a spring joint. Reset returns to the authored pose.
+                Simulation never changes your export pose.
+              </p>
+            </fieldset>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span id="state">Ready</span><span id="stats"></span
+      ><span id="local"><i data-lucide="hard-drive"></i>Local processing</span>
+    </footer>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
