@@ -2,6 +2,10 @@
 
 A local browser workbench for preparing static Tripo GLBs for a real-time game. Edit a model, compare its materials, build lower-detail meshes, inspect its actual PhysX convex hull and test the body before exporting one GLB. Your models stay on your machine.
 
+[Download the latest portable HTML](https://github.com/jratcliff63367/game-ready-art/releases/latest/download/GameReadyArt.html)
+
+**Model** restores the original materials. **Clay** shows neutral untextured shading. **Wireframe** uses unlit warm white lines. Inspection modes never change the materials saved to the GLB.
+
 ## Run
 
 Use Node 22.12+ and a recent WebGL2 browser. The studio starts with a generated calibration mesh. Drop a self-contained GLB anywhere in the window or click **Open GLB**.

@@ -198,24 +198,32 @@ function stats() {
     $('lods').append(b)
   })
 }
+// Only preview objects use inspection materials. Export and reduction always
+// see the authored meshes, even when the active LOD is being inspected.
+const clay = new T.MeshStandardMaterial({ color: 0xbfc1c6, roughness: 0.84, side: T.DoubleSide })
+const wire = new T.MeshBasicMaterial({ color: 0xfff4ce, wireframe: true, toneMapped: false })
+
 function show(next) {
   mode = next
   model.visible = mode !== 'hull'
-  for (const mesh of levels[index]) mesh.material.wireframe = mode === 'wire'
+  for (const [i, mesh] of model.children.entries()) {
+    mesh.material = mode === 'wire' ? wire : mode === 'clay' ? clay : levels[index][i].material
+  }
   if (solid) {
     solid.visible = mode === 'hull'
     depth.visible = lines.visible = mode === 'both'
   }
   for (const b of all('[data-mode]')) b.classList.toggle('active', b.dataset.mode === mode)
-  $('display').value = mode === 'wire' ? 'model' : mode
+  $('display').value = mode === 'wire' || mode === 'clay' ? 'model' : mode
   invalidate()
 }
 function preview(i) {
   index = i
   model.clear()
   for (const m of levels[i]) {
-    m.castShadow = true
-    model.add(m)
+    const previewMesh = new T.Mesh(m.geometry, m.material)
+    previewMesh.castShadow = true
+    model.add(previewMesh)
   }
   stats()
   show(mode)

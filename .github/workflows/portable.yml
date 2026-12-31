@@ -1,0 +1,33 @@
+name: Portable studio
+on:
+  push:
+    branches: [studio/static-glb, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run standalone
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Publish verified standalone HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "studio-${GITHUB_SHA:0:10}" dist/GameReadyArt.html \
+            --target "$GITHUB_SHA" --title "Game Ready Art · ${GITHUB_SHA:0:10}" \
+            --notes "Download GameReadyArt.html and open it in Chrome or Edge. Drop a static GLB to begin. No server required."
