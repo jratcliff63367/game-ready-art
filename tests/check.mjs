@@ -59,6 +59,7 @@ try {
     y = box.y + box.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down({ button: 'right' })
+  assert.equal(await page.locator('#stage > canvas').evaluate((c) => c.style.cursor), 'grabbing')
   await page.mouse.move(x + 45, y - 105, { steps: 3 })
   await page.waitForTimeout(500)
   await page.mouse.up({ button: 'right' })
@@ -73,6 +74,10 @@ try {
     h = meta.physics.shapes[0]
   assert.equal(meta.detail.name, 'Brushed')
   assert.equal(gltf.images[meta.detail.image].mimeType, 'image/png')
+  const noise = gltf.bufferViews[gltf.images[meta.detail.image].bufferView]
+  const png = 28 + raw.readUInt32LE(12) + noise.byteOffset
+  assert.equal(raw.readUInt32BE(png + 16), 2048)
+  assert.equal(raw[png + 25], 0, 'single-channel PNG')
   assert(h.indices.length > 0 && h.indices.every((i) => i >= 0 && i < h.vertices.length / 3))
   assert(Math.abs(Math.min(...h.vertices.filter((v, i) => i % 3 === 1))) < 0.05)
   const root = gltf.nodes[gltf.scenes[0].nodes[0]]

@@ -1,3 +1,4 @@
+import { rememberImages, reuseImages, grayPng } from './images.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
@@ -85,6 +86,7 @@ export async function load(buffer) {
     buffer = pack(json, bin)
   }
   const gltf = await loader.parseAsync(buffer, '')
+  rememberImages(gltf, json, bin)
   if (meta?.version !== 1) return { levels: [flatten(gltf.scene)] }
   const levels = gltf.scene.children.map(flatten)
   const d = meta.detail
@@ -110,7 +112,9 @@ export async function save(levels, matrix, detail, hull, mass) {
     })
     scene.add(node)
   })
-  const { json, bin } = unpack(await new GLTFExporter().parseAsync(scene, { binary: true }))
+  const { json, bin } = unpack(
+    await new GLTFExporter().register(reuseImages).parseAsync(scene, { binary: true }),
+  )
   const ids = json.scenes[0].nodes,
     root = json.nodes[ids[0]]
   if (ids.length > 1) {
@@ -121,8 +125,7 @@ export async function save(levels, matrix, detail, hull, mass) {
   json.extras = { gameReadyArt: meta }
   let bytes
   if (detail) {
-    const png = await new Promise((resolve) => detail.canvas.toBlob(resolve, 'image/png'))
-    bytes = new Uint8Array(await png.arrayBuffer())
+    bytes = await grayPng(detail.canvas)
     const view =
       json.bufferViews.push({ buffer: 0, byteOffset: align(bin.length), byteLength: bytes.length }) - 1
     const image =

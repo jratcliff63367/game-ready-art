@@ -222,6 +222,7 @@ function preview(i) {
 }
 
 function reset() {
+  canvas.style.cursor = ''
   dragging = false
   controls.enabled = true
   sim?.stop()
@@ -404,6 +405,7 @@ canvas.addEventListener(
     plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new T.Vector3()), pick.point)
     sim.grab(pick.point, body.worldToLocal(pick.point.clone()))
     controls.enabled = false
+    canvas.style.cursor = 'grabbing'
     dragging = true
     canvas.setPointerCapture(e.pointerId)
   },
@@ -417,6 +419,7 @@ canvas.onpointermove = (e) => {
 function release() {
   if (dragging) {
     sim.release()
+    canvas.style.cursor = ''
     dragging = false
     controls.enabled = true
   }
